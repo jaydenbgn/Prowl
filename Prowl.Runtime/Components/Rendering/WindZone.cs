@@ -198,12 +198,31 @@ public sealed class WindZone : Component
         var color = new Color(0.45f, 0.85f, 1f, 1f);
         Float3 center = Transform.Position;
         Debug.DrawWireSphere(center, Radius, color);
+    }
 
-        // Four outward spokes so the push direction reads at a glance
-        float spoke = Radius * 0.35f;
-        Debug.DrawLine(center, center + new Float3(spoke, 0, 0), color);
-        Debug.DrawLine(center, center + new Float3(-spoke, 0, 0), color);
-        Debug.DrawLine(center, center + new Float3(0, 0, spoke), color);
-        Debug.DrawLine(center, center + new Float3(0, 0, -spoke), color);
+    public override void DrawGizmosSelected()
+    {
+        Float3 center = Transform.Position;
+        Float3 arrowPos = center;
+
+        Color colorMin = Color.Blue;
+        colorMin.A = 0;
+
+        const int resolution = 10;
+        float arrowSize = Radius / resolution;
+        for (int x = -resolution; x <= resolution; x++)
+        {
+            for (int y = -resolution; y <= resolution; y++)
+            {
+                arrowPos.X = center.X + (((float)x / resolution) * Radius);
+                arrowPos.Y = center.Y + (((float)y / resolution) * Radius);
+
+                Float3 sample = SampleWind(arrowPos);
+                Float3 direction = Float3.Normalize(sample);
+                float length = Float3.Length(sample);
+                float normLength = -(1f / ((length * 2) + 1f)) + 1;
+                Debug.DrawArrow(arrowPos, direction * normLength * arrowSize, Color.Lerp(colorMin, Color.Red, normLength));
+            }
+        }
     }
 }
